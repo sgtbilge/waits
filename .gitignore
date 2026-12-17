@@ -1,0 +1,32 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Emulator runtime disk persistence & local state
+waits_disk.json
+.waits/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# macOS Xcode build outputs & user data
+macOS/build/
+macOS/DerivedData/
+*.xcuserdata/
+
+# Local research transcript (kept locally only)
+Replicating Stanford DTSS - Google Gemini.pdf

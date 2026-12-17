@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "waits-emulator"
+version = "0.1.0"
+description = "Stanford AI Lab (SAIL) WAITS & CCRMA Time-Sharing System clean-room emulator"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["waits*"]
