@@ -14,68 +14,6 @@ enum EmulatorSystem: String, CaseIterable, Identifiable {
     var subtitle: String {
         "WAITS • E Editor • LISP 1.6 • SAIL/LEAP • PUB • SCORE/MUS10 • SAMBOX • CONDUCTOR • BALLOTS"
     }
-
-    var tourActions: [TourAction] {
-        [
-            TourAction(
-                title: "Chowning FM Bell & Bessel Spectrum",
-                subtitle: "Dynamic FM synthesis (STAN-M-1) & WAV playback",
-                lines: ["SCORE FMBELL", "SPECTRUM", "WAVE", "PLAY", "BYE"]
-            ),
-            TourAction(
-                title: "Chowning Turenas Spatial FM",
-                subtitle: "Quadraphonic trajectory & stereo FM reverb",
-                lines: ["SCORE TURENA", "SPATIAL", "PLAY", "BYE"]
-            ),
-            TourAction(
-                title: "Max Mathews Radio Baton Conductor",
-                subtitle: "Interactive antenna plate tempo & dynamic steering",
-                lines: ["CONDUCTOR CHORAL", "BATON 0.6 0.4", "PERFORM", "BYE"]
-            ),
-            TourAction(
-                title: "Samson Box 256-Generator Monitor",
-                subtitle: "Systems Concepts Digital Synthesizer allocation & DAC",
-                lines: ["SAMBOX", "STATUS", "LOAD STRIA", "DAC", "BYE"]
-            ),
-            TourAction(
-                title: "Stanford LISP 1.6 Symbolic Diff",
-                subtitle: "Run DIFF.LSP[1,JMC] from John McCarthy's directory",
-                lines: ["LISP DIFF.LSP[1,JMC]"]
-            ),
-            TourAction(
-                title: "SAIL Language & LEAP Triples",
-                subtitle: "Associative triple query (ITEM / MAKE / FOREACH)",
-                lines: ["SAIL LEAP.SAI[1,JMC]"]
-            ),
-            TourAction(
-                title: "PUB Document Formatter (STAN-M-1)",
-                subtitle: "Larry Tesler's PUB compiler on CCRMA technical report",
-                lines: ["PUB STANM1.PUB[DOC,MUS]"]
-            ),
-            TourAction(
-                title: "BALLOTS IBM 360/67 Library Gateway",
-                subtitle: "Campus gateway to Stanford Libraries catalog",
-                lines: ["BALLOTS", "FIN PN CHOWNING", "DIS FULL 1", "BYE"]
-            ),
-            TourAction(
-                title: "PARRY 1972 Psychiatric Simulation",
-                subtitle: "Kenneth Colby's classic SAIL paranoia model",
-                lines: ["PARRY", "Do you know the Mafia?", "STATUS", "BYE"]
-            ),
-            TourAction(
-                title: "WHO / FINGER JC / Prancing Pony",
-                subtitle: "3 AM AI Lab terminal room & vending ledger",
-                lines: ["WHO", "FINGER JC", "PONY"]
-            ),
-        ]
-    }
-}
-
-struct TourAction: Identifiable {
-    let id = UUID()
-    let title: String
-    let subtitle: String
-    let lines: [String]
 }
 
 enum BaudRate: Int, CaseIterable, Identifiable {

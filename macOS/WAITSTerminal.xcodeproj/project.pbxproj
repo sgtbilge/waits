@@ -11,6 +11,7 @@
 		2FE1992B683D031323504C50 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49629018D5244880CBD70F58 /* ContentView.swift */; };
 		5F29850BAAF8AF0A33F6AF9F /* PTYSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF5FF34343D6282847493B43 /* PTYSession.swift */; };
 		5F7F40CFFC67F8C7421CDD5D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5C4E0CAC43E1282501F14EA0 /* Assets.xcassets */; };
+		67D09E147CBD433014F4F69E /* ShowcaseScripts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AEEE8A70225EEF055EDCAF9 /* ShowcaseScripts.swift */; };
 		B31A16E486BD61D2029314B3 /* RetroAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE11CA9D28B1D5059D2D3695 /* RetroAudioEngine.swift */; };
 		DC86A2AB63B84CEB4ABAD9C0 /* TerminalScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C23571D0977D731FA07C607 /* TerminalScrollView.swift */; };
 		EC6206F7693B255C1EC2DF03 /* TerminalDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22B53ED939FE590DD2AA366C /* TerminalDisplayView.swift */; };
@@ -25,6 +26,7 @@
 		49629018D5244880CBD70F58 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		5C23571D0977D731FA07C607 /* TerminalScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScrollView.swift; sourceTree = "<group>"; };
 		5C4E0CAC43E1282501F14EA0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6AEEE8A70225EEF055EDCAF9 /* ShowcaseScripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowcaseScripts.swift; sourceTree = "<group>"; };
 		90BAE5C87CD5535430415400 /* WAITSTerminal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WAITSTerminal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B8697A6648E31FF21DE3914E /* WAITSTerminalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WAITSTerminalApp.swift; sourceTree = "<group>"; };
 		BF5FF34343D6282847493B43 /* PTYSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PTYSession.swift; sourceTree = "<group>"; };
@@ -39,6 +41,7 @@
 				49629018D5244880CBD70F58 /* ContentView.swift */,
 				BF5FF34343D6282847493B43 /* PTYSession.swift */,
 				FE11CA9D28B1D5059D2D3695 /* RetroAudioEngine.swift */,
+				6AEEE8A70225EEF055EDCAF9 /* ShowcaseScripts.swift */,
 				0A94DF92D4C9AEC143B351C6 /* TerminalBuffer.swift */,
 				22B53ED939FE590DD2AA366C /* TerminalDisplayView.swift */,
 				5C23571D0977D731FA07C607 /* TerminalScrollView.swift */,
@@ -157,6 +160,7 @@
 				2FE1992B683D031323504C50 /* ContentView.swift in Sources */,
 				5F29850BAAF8AF0A33F6AF9F /* PTYSession.swift in Sources */,
 				B31A16E486BD61D2029314B3 /* RetroAudioEngine.swift in Sources */,
+				67D09E147CBD433014F4F69E /* ShowcaseScripts.swift in Sources */,
 				ED65314DB4078E6E40B7A1B5 /* TerminalBuffer.swift in Sources */,
 				EC6206F7693B255C1EC2DF03 /* TerminalDisplayView.swift in Sources */,
 				DC86A2AB63B84CEB4ABAD9C0 /* TerminalScrollView.swift in Sources */,
@@ -204,7 +208,7 @@
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "-";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_DEBUG_DYLIB = NO;
@@ -227,7 +231,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/Info.plist;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.0;
+				MARKETING_VERSION = 1.6.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -307,7 +311,7 @@
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "-";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_DEBUG_DYLIB = NO;
@@ -324,7 +328,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/Info.plist;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.0;
+				MARKETING_VERSION = 1.6.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
