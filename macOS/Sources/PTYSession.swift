@@ -40,7 +40,13 @@ final class PTYSession: ObservableObject {
     private var pendingIdx = 0
     private var lineScanBuffer = ""
 
-    func start(system: EmulatorSystem, theme: TerminalTheme, baud: BaudRate, settings: CRTSettings) {
+    func start(
+        system: EmulatorSystem,
+        theme: TerminalTheme,
+        baud: BaudRate,
+        settings: CRTSettings,
+        tabAutocomplete: Bool = false
+    ) {
         stop()
 
         self.currentSystem = system
@@ -72,6 +78,9 @@ final class PTYSession: ObservableObject {
         }
         if theme.isPaperMode {
             args.append("--tty")
+        }
+        if tabAutocomplete {
+            args.append("--autocomplete")
         }
 
         var env = ProcessInfo.processInfo.environment
@@ -205,6 +214,11 @@ final class PTYSession: ObservableObject {
         guard masterFD >= 0 else { return }
         var ws = winsize(ws_row: 28, ws_col: UInt16(max(40, columns)), ws_xpixel: 0, ws_ypixel: 0)
         _ = ioctl(masterFD, TIOCSWINSZ, &ws)
+    }
+
+    func setAutocompleteEnabled(_ enabled: Bool) {
+        guard childPID > 0 else { return }
+        kill(childPID, enabled ? SIGUSR1 : SIGUSR2)
     }
 
     func sendString(_ text: String, withKeyClick: Bool = false) {

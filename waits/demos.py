@@ -7,6 +7,11 @@ import random
 from dataclasses import dataclass
 from typing import Dict, List, Set, Tuple
 
+from waits.complete import (
+    make_advent_completer,
+    make_life_completer,
+    make_spacewar_completer,
+)
 from waits.tty import Terminal, WAITSInterrupt
 
 
@@ -260,9 +265,14 @@ def run_advent(term: Terminal) -> None:
         "UP": "U", "DOWN": "D", "ENTER": "IN", "EXIT": "OUT",
     }
 
+    advent_completer = make_advent_completer(
+        lambda: ROOMS[loc].exits.keys(),
+        lambda: room_items[loc],
+        lambda: inventory,
+    )
     while True:
         try:
-            raw = term.readline("ADVENT> ").strip()
+            raw = term.readline("ADVENT> ", completer=advent_completer).strip()
         except EOFError:
             break
         except WAITSInterrupt:
@@ -400,9 +410,10 @@ def run_spacewar(term: Terminal) -> None:
     )
     draw()
 
+    spacewar_completer = make_spacewar_completer()
     while True:
         try:
-            raw = term.readline("SPACEWAR> ").strip().upper()
+            raw = term.readline("SPACEWAR> ", completer=spacewar_completer).strip().upper()
         except EOFError:
             break
         except WAITSInterrupt:
@@ -524,9 +535,10 @@ def run_life(term: Terminal) -> None:
     )
     render()
 
+    life_completer = make_life_completer(LIFE_PATTERNS.keys())
     while True:
         try:
-            raw = term.readline("LIFE> ").strip().upper()
+            raw = term.readline("LIFE> ", completer=life_completer).strip().upper()
         except EOFError:
             break
         except WAITSInterrupt:

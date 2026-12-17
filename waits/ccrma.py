@@ -735,9 +735,12 @@ def run_score_session(
     else:
         term.writeline(f"Study: {current_name} ({len(notes)} notes, TEMPO {tempo_bpm:g}). Type HELP or PLAY.")
 
+    from waits.complete import make_score_completer
+
+    score_completer = make_score_completer(fs, ppn)
     while True:
         try:
-            raw = term.readline("SCORE> ").strip()
+            raw = term.readline("SCORE> ", completer=score_completer).strip()
         except EOFError:
             break
         except WAITSInterrupt:
@@ -898,9 +901,12 @@ def run_sambox_session(fs: WAITSFileSystem, term: Terminal, ppn: PPN) -> None:
         "SAMBOX — SYSTEMS CONCEPTS DIGITAL SYNTHESIZER (CCRMA, 1977)\n"
         "Hardware: 256 Generators, 128 Modifiers, 256K Delay Mem, 4x16-bit DACs."
     )
+    from waits.complete import make_sambox_completer
+
+    sambox_completer = make_sambox_completer()
     while True:
         try:
-            raw = term.readline("SAMBOX> ").strip()
+            raw = term.readline("SAMBOX> ", completer=sambox_completer).strip()
         except EOFError:
             break
         except WAITSInterrupt:
@@ -1004,9 +1010,12 @@ def run_conductor_session(
         "MAX MATHEWS CONDUCTOR & RADIO BATON MODE (STAN-M-51)\n"
         f"Score: {study} ({len(notes)} notes). Move BATON <x> <y> or type PERFORM / HELP."
     )
+    from waits.complete import make_conductor_completer
+
+    cond_completer = make_conductor_completer()
     while True:
         try:
-            raw = term.readline("CONDUCTOR> ").strip()
+            raw = term.readline("CONDUCTOR> ", completer=cond_completer).strip()
         except EOFError:
             break
         except WAITSInterrupt:

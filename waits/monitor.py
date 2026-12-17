@@ -19,6 +19,7 @@ from waits.ccrma import (
     run_sambox_session,
     run_score_session,
 )
+from waits.complete import make_login_ppn_completer, make_monitor_completer
 from waits.demos import run_advent, run_life, run_parry, run_spacewar
 from waits.editor import EEditor
 from waits.fs import PPN, WAITSFileSystem, format_filename, parse_file_spec
@@ -89,7 +90,10 @@ class WAITSMonitor:
         raw = arg.strip()
         if not raw:
             try:
-                raw = self.term.readline("PPN [1,STU]: ").strip()
+                raw = self.term.readline(
+                    "PPN [1,STU]: ",
+                    completer=make_login_ppn_completer(self.fs),
+                ).strip()
             except EOFError:
                 return
         if not raw:
@@ -513,6 +517,7 @@ class WAITSMonitor:
         if auto_ppn:
             self._do_login(auto_ppn)
 
+        monitor_completer = make_monitor_completer(self)
         while True:
             if self.logged_in:
                 self.term.write_wholine(
@@ -522,7 +527,7 @@ class WAITSMonitor:
                     disk_ops=self.fs.disk_ops,
                 )
             try:
-                line = self.term.readline(".")
+                line = self.term.readline(".", completer=monitor_completer)
             except EOFError:
                 self.term.writeline("")
                 break

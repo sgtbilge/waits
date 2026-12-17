@@ -153,10 +153,13 @@ class EEditor:
         self.term.writeline(f"[{count} line(s) updated]")
 
     def run(self) -> None:
+        from waits.complete import make_editor_completer
+
         self._print_page()
+        ed_completer = make_editor_completer()
         while True:
             try:
-                raw = self.term.readline("E* ").strip()
+                raw = self.term.readline("E* ", completer=ed_completer).strip()
             except EOFError:
                 if self.dirty:
                     self._save()

@@ -7,6 +7,7 @@ struct ContentView: View {
     @Binding var selectedTheme: TerminalTheme
     @Binding var selectedBaud: BaudRate
     @Binding var settings: CRTSettings
+    @Binding var tabAutocomplete: Bool
 
     @State private var showCRTInspector = false
     @State private var bellLEDActive = false
@@ -70,7 +71,8 @@ struct ContentView: View {
                     system: selectedSystem,
                     theme: selectedTheme,
                     baud: selectedBaud,
-                    settings: settings
+                    settings: settings,
+                    tabAutocomplete: tabAutocomplete
                 )
                 focusToken += 1
             }
@@ -89,6 +91,9 @@ struct ContentView: View {
         }
         .onChange(of: settings.autoDemoLogin) { _, _ in
             session.settings = settings
+        }
+        .onChange(of: tabAutocomplete) { _, enabled in
+            session.setAutocompleteEnabled(enabled)
         }
         .onChange(of: session.buffer.bellPulse) { _, _ in
             bellLEDActive = true
@@ -260,7 +265,8 @@ struct ContentView: View {
                             system: selectedSystem,
                             theme: selectedTheme,
                             baud: selectedBaud,
-                            settings: settings
+                            settings: settings,
+                            tabAutocomplete: tabAutocomplete
                         )
                         focusToken += 1
                     } label: {
@@ -317,6 +323,9 @@ struct ContentView: View {
             Divider()
 
             Toggle("Auto-Login [1,STU] Demo", isOn: $settings.autoDemoLogin)
+                .font(.caption)
+
+            Toggle("Tab Autocomplete", isOn: $tabAutocomplete)
                 .font(.caption)
 
             HStack {

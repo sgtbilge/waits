@@ -231,10 +231,28 @@ function pulse(el, cls, ms = 140) {
   setTimeout(() => el.classList.remove(cls), ms);
 }
 
+const MAX_SCROLLBACK_CHARS = 2000000;
+
+function appendScreenChunk(txt) {
+  const atBottom = (screen.scrollHeight - screen.scrollTop - screen.clientHeight) < 32;
+  const prevTop = screen.scrollTop;
+  let next = screen.textContent + txt;
+  if (next.length > MAX_SCROLLBACK_CHARS) {
+    const cutStart = next.length - MAX_SCROLLBACK_CHARS;
+    const nl = next.indexOf("\n", cutStart);
+    next = nl >= 0 ? next.slice(nl + 1) : next.slice(cutStart);
+  }
+  screen.textContent = next;
+  if (atBottom) {
+    screen.scrollTop = screen.scrollHeight;
+  } else {
+    screen.scrollTop = prevTop;
+  }
+}
+
 function appendText(txt) {
   if (baudRate <= 0) {
-    screen.textContent += txt;
-    screen.scrollTop = screen.scrollHeight;
+    appendScreenChunk(txt);
     return;
   }
   for (const ch of txt) queue.push(ch);
@@ -245,14 +263,14 @@ function drainNext() {
   if (!queue.length) { draining = false; return; }
   draining = true;
   const ch = queue.shift();
-  screen.textContent += ch;
-  screen.scrollTop = screen.scrollHeight;
+  appendScreenChunk(ch);
   const delay = Math.max(1, Math.round(10000 / baudRate));
   setTimeout(drainNext, delay);
 }
 
 async function sendLine(line) {
   pulse(ledTx, "tx");
+  screen.scrollTop = screen.scrollHeight;
   await fetch("/api/input", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

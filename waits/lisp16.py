@@ -680,7 +680,10 @@ def run_lisp_file(
 
 
 def run_lisp_repl(fs: WAITSFileSystem, term: Terminal, ppn: PPN) -> None:
+    from waits.complete import make_lisp_completer
+
     interp = Lisp16(fs, term, ppn)
+    lisp_completer = make_lisp_completer(interp, fs, ppn)
     term.writeline(
         "STANFORD LISP 1.6 (SAIL PDP-10)\n"
         "Type S-expressions at '*', (DSKIN DIFF.LSP[1,JMC]) to load demos, or (EXIT)."
@@ -689,7 +692,7 @@ def run_lisp_repl(fs: WAITSFileSystem, term: Terminal, ppn: PPN) -> None:
     while True:
         prompt = "* " if not buf else "  "
         try:
-            line = term.readline(prompt)
+            line = term.readline(prompt, completer=lisp_completer)
         except EOFError:
             break
         except WAITSInterrupt:

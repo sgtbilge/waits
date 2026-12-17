@@ -8,6 +8,7 @@ struct WAITSTerminalApp: App {
     @AppStorage("waitsSelectedTheme") private var selectedTheme: TerminalTheme = .dataDiscP4
     @State private var selectedBaud: BaudRate = .instant
     @State private var settings = CRTSettings()
+    @AppStorage("waitsTabAutocompleteEnabled") private var tabAutocompleteEnabled = false
 
     var body: some Scene {
         WindowGroup("WAITS Terminal — Stanford AI Lab (SU-AI) & CCRMA") {
@@ -16,7 +17,8 @@ struct WAITSTerminalApp: App {
                 selectedSystem: $selectedSystem,
                 selectedTheme: $selectedTheme,
                 selectedBaud: $selectedBaud,
-                settings: $settings
+                settings: $settings,
+                tabAutocomplete: $tabAutocompleteEnabled
             )
             .frame(minWidth: 900, minHeight: 580)
             .preferredColorScheme(.dark)
@@ -37,10 +39,13 @@ struct WAITSTerminalApp: App {
                         system: selectedSystem,
                         theme: selectedTheme,
                         baud: selectedBaud,
-                        settings: settings
+                        settings: settings,
+                        tabAutocomplete: tabAutocompleteEnabled
                     )
                 }
                 .keyboardShortcut("r", modifiers: .command)
+
+                Toggle("Tab Autocomplete", isOn: $tabAutocompleteEnabled)
 
                 Button("Clear Screen") {
                     session.buffer.clear()

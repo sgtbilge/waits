@@ -69,6 +69,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="DD07",
         help="Terminal line ID shown in banner & wholine (default: DD07)",
     )
+    p.add_argument(
+        "--autocomplete",
+        action="store_true",
+        help="Enable bash-style Tab autocomplete (off by default)",
+    )
     return p
 
 
@@ -81,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         line_name=args.line,
         use_sail_chars=not args.ascii,
         show_wholine=not args.no_wholine,
+        autocomplete=args.autocomplete,
     )
     monitor = WAITSMonitor(fs=fs, term=term, live_catalog=args.live_catalog)
     auto_ppn = args.ppn or ("[1,STU]" if args.demo else None)

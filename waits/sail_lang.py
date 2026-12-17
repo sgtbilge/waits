@@ -808,6 +808,9 @@ def run_sail_file(
 
 
 def run_sail_repl(fs: WAITSFileSystem, term: Terminal, ppn: PPN) -> None:
+    from waits.complete import make_sail_completer
+
+    sail_completer = make_sail_completer(fs, ppn)
     term.writeline(
         "SAIL LANGUAGE & LEAP EXECUTOR (AIM-84)\n"
         "Enter a filename (e.g. LEAP.SAI[1,JMC]) or SAIL BEGIN...END; block, or EXIT."
@@ -816,7 +819,7 @@ def run_sail_repl(fs: WAITSFileSystem, term: Terminal, ppn: PPN) -> None:
     while True:
         prompt = "SAIL> " if not buf else "      "
         try:
-            line = term.readline(prompt)
+            line = term.readline(prompt, completer=sail_completer)
         except EOFError:
             break
         except WAITSInterrupt:

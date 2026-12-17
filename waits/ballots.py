@@ -613,9 +613,12 @@ class BallotsSession:
             f"STANFORD UNIVERSITY LIBRARIES — BALLOTS ONLINE CATALOG ({mode}, YEAR <= {yr})\n"
             "Try: FIN PN CHOWNING | FIN SU COMPUTER MUSIC | FIN TW BALLOTS | DIS FULL 1 | HELP | BYE"
         )
+        from waits.complete import make_ballots_completer
+
+        ballots_completer = make_ballots_completer()
         while True:
             try:
-                raw = self.term.readline("BALLOTS> ").strip()
+                raw = self.term.readline("BALLOTS> ", completer=ballots_completer).strip()
             except EOFError:
                 break
             except WAITSInterrupt:

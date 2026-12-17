@@ -40,26 +40,42 @@ struct TerminalDisplayView: View {
     var onClear: () -> Void
     var focusToken: Int
 
-    @State private var startDate = Date()
+    @State private var isScrolledUp = false
+    @State private var scrollToBottomToken = 0
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottomTrailing) {
             if theme.isPaperMode {
                 teletypePaperViewport
             } else {
                 crtMonitorViewport
             }
 
-            KeyCaptureView(
-                onText: onText,
-                onBreak: onBreak,
-                onEOF: onEOF,
-                onPaste: onPaste,
-                onCopy: onCopy,
-                onClear: onClear,
-                focusToken: focusToken
-            )
+            if isScrolledUp {
+                jumpToBottomButton
+                    .padding(.trailing, theme.isPaperMode ? 40 : 24)
+                    .padding(.bottom, theme.isPaperMode ? 18 : 20)
+            }
         }
+    }
+
+    private var jumpToBottomButton: some View {
+        Button {
+            scrollToBottomToken += 1
+        } label: {
+            Label("Jump to Bottom", systemImage: "arrow.down.to.line")
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(
+                    Capsule()
+                        .strokeBorder(theme.foregroundColor.opacity(0.45), lineWidth: 1)
+                )
+                .foregroundStyle(theme.isPaperMode ? Color.primary : theme.foregroundColor)
+        }
+        .buttonStyle(.plain)
+        .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
     }
 
     private var crtMonitorViewport: some View {
@@ -68,87 +84,82 @@ struct TerminalDisplayView: View {
         return ZStack {
             Color(red: 0.01, green: 0.012, blue: 0.014)
 
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
-                let elapsed = timeline.date.timeIntervalSince(startDate)
-                let cursorOn = Int(timeline.date.timeIntervalSinceReferenceDate * 2.0) % 2 == 0
-                let microFlicker = 1.0 - settings.flickerIntensity * 0.06 * (0.5 + 0.5 * sin(elapsed * 41.0))
+            ZStack {
+                theme.screenBackground
 
-                ZStack {
-                    theme.screenBackground
+                TerminalScrollView(
+                    buffer: buffer,
+                    theme: theme,
+                    settings: settings,
+                    horizontalInset: 22,
+                    verticalInset: 18,
+                    onText: onText,
+                    onBreak: onBreak,
+                    onEOF: onEOF,
+                    onPaste: onPaste,
+                    onCopy: onCopy,
+                    onClear: onClear,
+                    onScrolledUpChanged: { scrolledUp in
+                        isScrolledUp = scrolledUp
+                    },
+                    focusToken: focusToken,
+                    scrollToBottomToken: scrollToBottomToken
+                )
 
-                    if settings.bloomIntensity > 0.04 {
-                        scrollbackContent(cursorVisible: cursorOn, isPaper: false)
-                            .padding(.horizontal, 22)
-                            .padding(.vertical, 18)
-                            .blur(radius: 2.5 + settings.bloomIntensity * 4.5)
-                            .opacity(settings.bloomIntensity * 0.42)
-                            .allowsHitTesting(false)
-                    }
-
-                    scrollbackContent(cursorVisible: cursorOn, isPaper: false)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 18)
-                        .shadow(
-                            color: theme.foregroundColor.opacity(settings.bloomIntensity * 0.72),
-                            radius: 1.5 + settings.bloomIntensity * 4.0
-                        )
-                        .opacity(microFlicker)
-
-                    if settings.scanlineIntensity > 0.01 {
-                        Canvas { context, size in
-                            let spacing: CGFloat = 3.0
-                            let alpha = min(0.55, settings.scanlineIntensity * 0.42)
-                            var y: CGFloat = 0
-                            while y < size.height {
-                                context.fill(
-                                    Path(CGRect(x: 0, y: y, width: size.width, height: 1.2)),
-                                    with: .color(Color.black.opacity(alpha))
-                                )
-                                y += spacing
-                            }
-                        }
-                        .allowsHitTesting(false)
-                    }
-
-                    GeometryReader { geo in
-                        ZStack {
-                            RadialGradient(
-                                stops: [
-                                    .init(color: .clear, location: 0.48),
-                                    .init(
-                                        color: Color.black.opacity(min(0.88, 0.25 + settings.vignetteIntensity * 0.60)),
-                                        location: 1.0
-                                    ),
-                                ],
-                                center: .center,
-                                startRadius: min(geo.size.width, geo.size.height) * 0.25,
-                                endRadius: max(geo.size.width, geo.size.height) * 0.72
+                if settings.scanlineIntensity > 0.01 {
+                    Canvas { context, size in
+                        let spacing: CGFloat = 3.0
+                        let alpha = min(0.55, settings.scanlineIntensity * 0.42)
+                        var y: CGFloat = 0
+                        while y < size.height {
+                            context.fill(
+                                Path(CGRect(x: 0, y: y, width: size.width, height: 1.2)),
+                                with: .color(Color.black.opacity(alpha))
                             )
-
-                            RadialGradient(
-                                colors: [Color.white.opacity(0.055), Color.clear],
-                                center: UnitPoint(x: 0.20, y: 0.16),
-                                startRadius: 10,
-                                endRadius: max(geo.size.width, geo.size.height) * 0.45
-                            )
+                            y += spacing
                         }
                     }
                     .allowsHitTesting(false)
                 }
-                .clipShape(glassShape)
-                .overlay(
-                    glassShape
-                        .stroke(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.16), Color.black.opacity(0.82)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 2.5
+
+                GeometryReader { geo in
+                    ZStack {
+                        RadialGradient(
+                            stops: [
+                                .init(color: .clear, location: 0.48),
+                                .init(
+                                    color: Color.black.opacity(min(0.88, 0.25 + settings.vignetteIntensity * 0.60)),
+                                    location: 1.0
+                                ),
+                            ],
+                            center: .center,
+                            startRadius: min(geo.size.width, geo.size.height) * 0.25,
+                            endRadius: max(geo.size.width, geo.size.height) * 0.72
                         )
-                        .allowsHitTesting(false)
-                )
+
+                        RadialGradient(
+                            colors: [Color.white.opacity(0.055), Color.clear],
+                            center: UnitPoint(x: 0.20, y: 0.16),
+                            startRadius: 10,
+                            endRadius: max(geo.size.width, geo.size.height) * 0.45
+                        )
+                    }
+                }
+                .allowsHitTesting(false)
             }
+            .clipShape(glassShape)
+            .overlay(
+                glassShape
+                    .stroke(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.16), Color.black.opacity(0.82)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 2.5
+                    )
+                    .allowsHitTesting(false)
+            )
         }
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
@@ -194,9 +205,24 @@ struct TerminalDisplayView: View {
                 .frame(height: 22)
                 .background(Color(red: 0.68, green: 0.67, blue: 0.64))
 
-                scrollbackContent(cursorVisible: true, isPaper: true)
-                    .padding(.horizontal, 34)
-                    .padding(.vertical, 12)
+                TerminalScrollView(
+                    buffer: buffer,
+                    theme: theme,
+                    settings: settings,
+                    horizontalInset: 34,
+                    verticalInset: 12,
+                    onText: onText,
+                    onBreak: onBreak,
+                    onEOF: onEOF,
+                    onPaste: onPaste,
+                    onCopy: onCopy,
+                    onClear: onClear,
+                    onScrolledUpChanged: { scrolledUp in
+                        isScrolledUp = scrolledUp
+                    },
+                    focusToken: focusToken,
+                    scrollToBottomToken: scrollToBottomToken
+                )
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -204,106 +230,5 @@ struct TerminalDisplayView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(Color.black.opacity(0.55), lineWidth: 2)
         )
-    }
-
-    private func scrollbackContent(cursorVisible: Bool, isPaper: Bool) -> some View {
-        ScrollViewReader { proxy in
-            ScrollView(.vertical, showsIndicators: true) {
-                LazyVStack(alignment: .leading, spacing: 2) {
-                    ForEach(Array(buffer.lines.enumerated()), id: \.offset) { rowIndex, lineText in
-                        lineRowView(
-                            rowIndex: rowIndex,
-                            text: lineText,
-                            isActiveRow: rowIndex == buffer.cursorRow,
-                            cursorVisible: cursorVisible,
-                            isPaper: isPaper
-                        )
-                        .id(rowIndex)
-                    }
-                    Color.clear
-                        .frame(height: 6)
-                        .id("BOTTOM_ANCHOR")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .onChange(of: buffer.lines.count) { _, _ in
-                proxy.scrollTo("BOTTOM_ANCHOR", anchor: .bottom)
-            }
-            .onChange(of: buffer.cursorCol) { _, _ in
-                proxy.scrollTo("BOTTOM_ANCHOR", anchor: .bottom)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func lineRowView(
-        rowIndex: Int,
-        text: String,
-        isActiveRow: Bool,
-        cursorVisible: Bool,
-        isPaper: Bool
-    ) -> some View {
-        let isOverprint = isPaper && buffer.overprintedLines.contains(rowIndex)
-        let font = Font.system(size: settings.fontSize, weight: isOverprint ? .heavy : .medium, design: .monospaced)
-        let renderedText = isPaper ? text.uppercased() : text
-
-        if !isActiveRow {
-            Text(renderedText.isEmpty ? " " : renderedText)
-                .font(font)
-                .foregroundStyle(theme.foregroundColor.opacity(isPaper ? 0.92 : 0.96))
-                .fixedSize(horizontal: false, vertical: true)
-        } else {
-            activeCursorLine(
-                text: renderedText,
-                col: buffer.cursorCol,
-                font: font,
-                cursorVisible: cursorVisible,
-                isPaper: isPaper
-            )
-        }
-    }
-
-    private func activeCursorLine(
-        text: String,
-        col: Int,
-        font: Font,
-        cursorVisible: Bool,
-        isPaper: Bool
-    ) -> Text {
-        let chars = Array(text)
-        let prefix: String
-        let cursorChar: String
-        let suffix: String
-
-        if col < chars.count {
-            prefix = String(chars[0..<col])
-            cursorChar = String(chars[col])
-            suffix = col + 1 < chars.count ? String(chars[(col + 1)...]) : ""
-        } else {
-            let pad = String(repeating: " ", count: col - chars.count)
-            prefix = text + pad
-            cursorChar = isPaper ? "_" : "█"
-            suffix = ""
-        }
-
-        let baseColor = theme.foregroundColor
-        let cursorPart: Text
-        if isPaper {
-            cursorPart = Text(cursorChar)
-                .font(font)
-                .foregroundStyle(Color(red: 0.78, green: 0.24, blue: 0.08))
-        } else if cursorVisible {
-            cursorPart = Text(col < chars.count ? cursorChar : "█")
-                .font(font)
-                .foregroundStyle(col < chars.count ? theme.screenBackground : baseColor)
-        } else {
-            cursorPart = Text(col < chars.count ? cursorChar : " ")
-                .font(font)
-                .foregroundStyle(baseColor)
-        }
-
-        return Text(prefix).font(font).foregroundStyle(baseColor)
-            + cursorPart
-            + Text(suffix).font(font).foregroundStyle(baseColor)
     }
 }

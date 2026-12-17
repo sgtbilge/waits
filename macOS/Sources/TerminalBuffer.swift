@@ -5,13 +5,15 @@ import SwiftUI
 /// overprint tracking, tabs, bell events, line wrapping, and 3,000-line scrollback.
 @MainActor
 final class TerminalBuffer: ObservableObject {
-    static let maxScrollbackLines = 3000
+    static let maxScrollbackLines = 50_000
 
     @Published private(set) var lines: [String] = [""]
     @Published private(set) var overprintedLines: Set<Int> = []
     @Published private(set) var cursorRow: Int = 0
     @Published private(set) var cursorCol: Int = 0
     @Published private(set) var bellPulse: Int = 0
+    @Published private(set) var revision: UInt64 = 0
+    private(set) var trimmedLineCount: Int = 0
 
     private enum EscapeState {
         case none
@@ -26,6 +28,8 @@ final class TerminalBuffer: ObservableObject {
         cursorRow = 0
         cursorCol = 0
         escState = .none
+        trimmedLineCount = 0
+        revision &+= 1
     }
 
     func allText() -> String {
@@ -55,6 +59,8 @@ final class TerminalBuffer: ObservableObject {
             }
             return
         }
+
+        defer { revision &+= 1 }
 
         switch ch {
         case "\r":
@@ -134,6 +140,7 @@ final class TerminalBuffer: ObservableObject {
         guard lines.count > Self.maxScrollbackLines else { return }
         let dropCount = lines.count - Self.maxScrollbackLines
         lines.removeFirst(dropCount)
+        trimmedLineCount += dropCount
         cursorRow = max(0, cursorRow - dropCount)
         if !overprintedLines.isEmpty {
             overprintedLines = Set(overprintedLines.compactMap { $0 >= dropCount ? $0 - dropCount : nil })
